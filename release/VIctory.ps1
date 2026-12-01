@@ -1,6 +1,6 @@
 # VIctory launcher: detects the PC, picks settings for a steady 30 fps, runs the game.
 # Settings live in victory.ini beside this file; every run writes logs\run-<time>.log and settings-<time>.txt.
-param([switch]$NoGui, [switch]$Warm)
+param([switch]$NoGui, [switch]$Warm, [switch]$All)
 $ErrorActionPreference = 'Stop'
 # The .cmd starts PowerShell in a visible console with -NoExit, so that if anything fails before the
 # window opens the error stays on screen. Once this script runs, hide that console.
@@ -351,13 +351,15 @@ function Start-Game($s, $hw) {
 # quotes, so spaces, &, ^ and % in folder names are safe. Deletes itself when done.
 function New-PrepCmd($hw, $pause) {
     $jobs = [math]::Max(2, [int]($hw.Threads * 2 / 3))
+    # The full list is ~83k pipelines and takes hours; --used compiles only what play actually draws (~2k).
+    $used = if ($All) { '' } else { '--used ' }
     $cmd = Join-Path $env:TEMP "victory-prep-$(Get-Random).cmd"
     $end = if ($pause) { @('echo.', 'echo Done. You can close this window.', 'pause') } else { @() }
     @('@echo off', 'title Preparing shaders (first time after an update: several minutes)',
       'echo Step 1/2: translating shaders (skips what is done)...',
       ".\victory.exe shaders `"%VICTORY_GAME_DIR%\shaders.rpf`" `"%VICTORY_GAME_DIR%\$GameExeName`"",
       'echo Step 2/2: compiling pipelines (skips what is done)...',
-      ".\victory.exe warm --jobs $jobs") + $end + @('(goto) 2>nul & del "%~f0"') | Set-Content -LiteralPath $cmd -Encoding ASCII
+      ".\victory.exe warm $used--jobs $jobs") + $end + @('(goto) 2>nul & del "%~f0"') | Set-Content -LiteralPath $cmd -Encoding ASCII
     $cmd
 }
 

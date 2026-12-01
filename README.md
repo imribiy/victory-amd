@@ -49,6 +49,8 @@ The launcher detects your GPU generation, VRAM, RAM and CPU threads and picks se
 | Logs | Opens the `logs` folder (one run log and settings file per launch) |
 | Updates | Checks this repository's GitHub releases for a newer version |
 
+**Warm Shaders** compiles only the pipelines earlier sessions drew with, which is what play actually uses; to compile every recorded pipeline instead, run `powershell -ExecutionPolicy Bypass -File VIctory.ps1 -Warm -All` from the extracted folder (hours; it resumes where it stopped).
+
 ## Controls
 
 Keyboard and mouse work when the launcher's **Mouse and keyboard** is On (the default). Click in the game window to turn mouse look on.
